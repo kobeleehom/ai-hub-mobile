@@ -200,6 +200,20 @@
       .chips.expanded {
         display: flex;
         flex-wrap: wrap;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 8px);
+        margin-top: 0;
+        padding: 10px;
+        max-height: min(46vh, 280px);
+        overflow-y: auto;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(11,16,32,0.96);
+        backdrop-filter: blur(14px);
+        box-shadow: var(--shadow);
+        z-index: 50;
       }
 
       .chip {
@@ -519,6 +533,7 @@
     const categoryChips = document.getElementById('categoryChips');
     const categorySummary = document.getElementById('categorySummary');
     const toggleCategories = document.getElementById('toggleCategories');
+    const chipsWrap = document.querySelector('.chipsWrap');
     const searchInput = document.getElementById('searchInput');
     const clearSearch = document.getElementById('clearSearch');
 
@@ -645,6 +660,13 @@
 
     window.addEventListener('resize', () => {
       if (!isMobileView()) categoriesExpanded = false;
+      renderCategories();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!isMobileView() || !categoriesExpanded) return;
+      if (chipsWrap.contains(e.target)) return;
+      categoriesExpanded = false;
       renderCategories();
     });
 

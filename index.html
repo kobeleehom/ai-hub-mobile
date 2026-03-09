@@ -119,6 +119,42 @@
       margin-top: 10px;
     }
 
+    .chipsWrap {
+      position: relative;
+    }
+
+    .chipsBar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .chipsHint {
+      min-width: 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chipsToggle {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .chips {
+      margin-top: 10px;
+    }
+
     .chip, .actionBtn {
       border: 1px solid var(--line);
       background: rgba(255,255,255,0.05);
@@ -137,6 +173,44 @@
     .chip.active {
       background: linear-gradient(135deg, rgba(110,168,254,0.3), rgba(126,240,196,0.18));
       border-color: rgba(110,168,254,0.55);
+    }
+
+    @media (max-width: 699px) {
+      .hero {
+        padding-bottom: 10px;
+      }
+
+      .title {
+        align-items: flex-start;
+      }
+
+      .pill {
+        display: none;
+      }
+
+      .chipsBar {
+        display: flex;
+      }
+
+      .chips {
+        display: none;
+        margin-top: 8px;
+      }
+
+      .chips.expanded {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      .chip {
+        white-space: nowrap;
+      }
+    }
+
+    @media (min-width: 700px) {
+      .chipsBar {
+        display: none;
+      }
     }
 
     .section {
@@ -347,7 +421,13 @@
         <button class="actionBtn" id="copyXPrompt">🐦 复制 X 总结提示词</button>
       </div>
 
-      <div class="chips" id="categoryChips"></div>
+      <div class="chipsWrap">
+        <div class="chipsBar">
+          <div class="chipsHint" id="categorySummary"></div>
+          <button class="chipsToggle" id="toggleCategories">展开分类</button>
+        </div>
+        <div class="chips" id="categoryChips"></div>
+      </div>
     </div>
 
     <div class="section">
@@ -429,6 +509,7 @@
     const categoryOrder = ['全部', 'AI聊天', 'AI搜索', 'AI聚合', 'AI平台', '模型社区', '视频内容', '社交媒体', '社区论坛', '开发工具', '开发部署', '开发平台', '效率工具', '设计协作', '社区沟通', '产品发现', '论文研究', '内容阅读', '知识百科'];
     let activeCategory = '全部';
     let searchText = '';
+    let categoriesExpanded = false;
 
     const siteGrid = document.getElementById('siteGrid');
     const favoritesGrid = document.getElementById('favoritesGrid');
@@ -436,8 +517,14 @@
     const emptyState = document.getElementById('emptyState');
     const resultCount = document.getElementById('resultCount');
     const categoryChips = document.getElementById('categoryChips');
+    const categorySummary = document.getElementById('categorySummary');
+    const toggleCategories = document.getElementById('toggleCategories');
     const searchInput = document.getElementById('searchInput');
     const clearSearch = document.getElementById('clearSearch');
+
+    function isMobileView() {
+      return window.innerWidth < 700;
+    }
 
     function getFavs() {
       try { return JSON.parse(localStorage.getItem('aiHubFavs') || '[]'); } catch { return []; }
@@ -462,13 +549,24 @@
 
     function renderCategories() {
       categoryChips.innerHTML = '';
+      categorySummary.textContent = `当前分类：${activeCategory}`;
+      toggleCategories.textContent = categoriesExpanded ? '收起分类' : '展开分类';
+      categoryChips.classList.toggle('expanded', !isMobileView() || categoriesExpanded);
       categoryOrder.forEach(cat => {
         const btn = document.createElement('button');
         btn.className = 'chip' + (cat === activeCategory ? ' active' : '');
         btn.textContent = cat;
-        btn.onclick = () => { activeCategory = cat; render(); };
+        btn.onclick = () => {
+          activeCategory = cat;
+          if (isMobileView()) categoriesExpanded = false;
+          render();
+        };
         categoryChips.appendChild(btn);
       });
+      const activeBtn = categoryChips.querySelector('.chip.active');
+      if (activeBtn && isMobileView() && categoriesExpanded) {
+        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     }
 
     function matches(site) {
@@ -538,6 +636,16 @@
       searchText = '';
       renderSites();
       searchInput.focus();
+    });
+
+    toggleCategories.addEventListener('click', () => {
+      categoriesExpanded = !categoriesExpanded;
+      renderCategories();
+    });
+
+    window.addEventListener('resize', () => {
+      if (!isMobileView()) categoriesExpanded = false;
+      renderCategories();
     });
 
     document.getElementById('toTopBtn').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });

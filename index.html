@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AI 超级入口</title>
+  <meta name="theme-color" content="#0b1020" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #121933;
+      --card: rgba(18, 25, 51, 0.82);
+      --card-2: rgba(22, 30, 60, 0.95);
+      --text: #eef3ff;
+      --muted: #a9b3d1;
+      --line: rgba(255,255,255,0.08);
+      --accent: #6ea8fe;
+      --accent-2: #7ef0c4;
+      --danger: #ff8a8a;
+      --shadow: 0 12px 40px rgba(0,0,0,0.32);
+      --radius: 18px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: linear-gradient(180deg, #0b1020 0%, #0f1730 100%); color: var(--text); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 14px calc(92px + var(--safe-bottom));
+    }
+
+    .hero {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: -18px -14px 16px;
+      padding: 14px 14px 12px;
+      background: linear-gradient(180deg, rgba(11,16,32,0.96) 0%, rgba(11,16,32,0.88) 82%, rgba(11,16,32,0) 100%);
+      backdrop-filter: blur(10px);
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      line-height: 1.2;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .searchBox {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .searchBox input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px 48px 14px 14px;
+      font-size: 1rem;
+      outline: none;
+      box-shadow: var(--shadow);
+    }
+
+    .searchBox button {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      bottom: 8px;
+      width: 36px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #8b7dff);
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .quickActions, .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip, .actionBtn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, rgba(110,168,254,0.3), rgba(126,240,196,0.18));
+      border-color: rgba(110,168,254,0.55);
+    }
+
+    .section {
+      margin-top: 18px;
+    }
+
+    .sectionHead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .sectionHead h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 700px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 144px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.035));
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: auto -18% -34% auto;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.13), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+
+    .cardTop {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      flex: 0 0 auto;
+    }
+
+    .favBtn {
+      border: 0;
+      background: rgba(255,255,255,0.08);
+      color: #ffd55c;
+      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      font-size: 1rem;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .name {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ffd55c;
+      box-shadow: 0 0 0 3px rgba(255,213,92,0.15);
+    }
+
+    .dot.ok { background: #7ef0c4; box-shadow: 0 0 0 3px rgba(126,240,196,0.15); }
+    .dot.warn { background: #ff8a8a; box-shadow: 0 0 0 3px rgba(255,138,138,0.15); }
+
+    .empty {
+      padding: 24px 14px;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(10px + var(--safe-bottom));
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      background: rgba(11,16,32,0.88);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .dock button {
+      border: 0;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      min-height: 48px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .note {
+      margin-top: 18px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      border-radius: 16px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.88rem;
+    }
+
+    .small { font-size: 0.8rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="title">
+        <div>
+          <h1>🚀 AI 超级入口</h1>
+          <div class="subtitle">一个页面直达 AI、内容、开发与海外常用工具</div>
+        </div>
+        <div class="pill">手机优先 · 可加桌面</div>
+      </div>
+
+      <div class="searchBox">
+        <input id="searchInput" type="search" placeholder="搜索站点、功能或标签，例如：视频总结 / 模型 / GitHub / X" />
+        <button id="clearSearch" title="清空">×</button>
+      </div>
+
+      <div class="quickActions">
+        <a class="actionBtn" href="https://www.google.com/search?q=" target="_blank" rel="noopener" id="googleSearchBtn">🔎 网页搜索</a>
+        <a class="actionBtn" href="https://www.perplexity.ai/" target="_blank" rel="noopener">🧠 AI 搜索</a>
+        <button class="actionBtn" id="copyYoutubePrompt">📺 复制 YouTube 总结提示词</button>
+        <button class="actionBtn" id="copyXPrompt">🐦 复制 X 总结提示词</button>
+      </div>
+
+      <div class="chips" id="categoryChips"></div>
+    </div>
+
+    <div class="section">
+      <div class="sectionHead">
+        <h2>⭐ 我的收藏</h2>
+        <div class="muted">点卡片右上角星标收藏</div>
+      </div>
+      <div class="grid" id="favoritesGrid"></div>
+      <div class="empty hidden" id="favoritesEmpty">还没有收藏。先在下面点几个常用站点的 ⭐。</div>
+    </div>
+
+    <div class="section">
+      <div class="sectionHead">
+        <h2>🌍 全部入口</h2>
+        <div class="muted" id="resultCount"></div>
+      </div>
+      <div class="grid" id="siteGrid"></div>
+      <div class="empty hidden" id="emptyState">没有找到匹配项，换个关键词试试。</div>
+    </div>
+
+    <div class="note">
+      <strong>使用建议：</strong>
+      1. 先把本页“添加到桌面”。
+      2. 再把最常用的 4~8 个站点收藏到顶部。
+      3. 标记为“可能受限”的站点，在部分网络环境下可能无法直接访问。
+      <div class="small" style="margin-top:8px;">本页仅做入口聚合，不提供绕过限制的能力。请遵守当地法律法规与各网站服务条款。</div>
+    </div>
+  </div>
+
+  <div class="dock">
+    <button id="toTopBtn">⬆ 顶部</button>
+    <button id="showFavBtn">⭐ 收藏</button>
+    <button id="showAIBtn">🤖 AI</button>
+    <button id="showDevBtn">🛠 开发</button>
+  </div>
+
+  <script>
+    const sites = [
+      { name: 'ChatGPT', url: 'https://chatgpt.com/', icon: '◎', color: 'linear-gradient(135deg,#10b981,#34d399)', category: 'AI聊天', desc: '通用问答、写作、代码、语音。', tags: ['OpenAI','对话','代码','写作'], access: 'ok' },
+      { name: 'Gemini', url: 'https://gemini.google.com/', icon: '✦', color: 'linear-gradient(135deg,#4f46e5,#60a5fa)', category: 'AI聊天', desc: 'Google 系 AI 助手，适合搜索与多模态。', tags: ['Google','多模态','搜索'], access: 'limited' },
+      { name: 'Claude', url: 'https://claude.ai/', icon: '◌', color: 'linear-gradient(135deg,#d97706,#f59e0b)', category: 'AI聊天', desc: '长文本与文档理解体验较强。', tags: ['Anthropic','长文本','总结'], access: 'limited' },
+      { name: 'Perplexity', url: 'https://www.perplexity.ai/', icon: '∞', color: 'linear-gradient(135deg,#0ea5e9,#22d3ee)', category: 'AI搜索', desc: '带来源引用的 AI 搜索，非常适合做信息入口。', tags: ['AI搜索','引用','问答'], access: 'ok' },
+      { name: 'Poe', url: 'https://poe.com/', icon: 'P', color: 'linear-gradient(135deg,#7c3aed,#a855f7)', category: 'AI聚合', desc: '多模型聚合入口，适合快速切换模型。', tags: ['聚合','多模型'], access: 'limited' },
+      { name: 'Microsoft Copilot', url: 'https://copilot.microsoft.com/', icon: 'C', color: 'linear-gradient(135deg,#2563eb,#06b6d4)', category: 'AI聊天', desc: '微软 AI 助手，搜索结合能力较强。', tags: ['微软','搜索','AI'], access: 'ok' },
+      { name: 'Grok', url: 'https://grok.com/', icon: '𝕏', color: 'linear-gradient(135deg,#111827,#374151)', category: 'AI聊天', desc: 'xAI 的聊天助手，与 X 生态关系紧密。', tags: ['xAI','X'], access: 'limited' },
+      { name: 'Meta AI', url: 'https://www.meta.ai/', icon: 'M', color: 'linear-gradient(135deg,#2563eb,#7c3aed)', category: 'AI聊天', desc: 'Meta 的 AI 服务入口。', tags: ['Meta','聊天'], access: 'limited' },
+      { name: 'Hugging Face', url: 'https://huggingface.co/', icon: '🤗', color: 'linear-gradient(135deg,#f59e0b,#fbbf24)', category: '模型社区', desc: '模型、数据集、Demo 与社区。', tags: ['模型','开源','数据集'], access: 'ok' },
+      { name: 'OpenRouter', url: 'https://openrouter.ai/', icon: 'R', color: 'linear-gradient(135deg,#8b5cf6,#06b6d4)', category: 'AI平台', desc: '多模型 API 聚合平台。', tags: ['API','多模型','平台'], access: 'limited' },
+      { name: 'Google AI Studio', url: 'https://aistudio.google.com/', icon: 'G', color: 'linear-gradient(135deg,#4f46e5,#22c55e)', category: 'AI平台', desc: 'Gemini 开发与实验入口。', tags: ['开发','Google','API'], access: 'limited' },
+      { name: 'YouTube', url: 'https://www.youtube.com/', icon: '▶', color: 'linear-gradient(135deg,#ef4444,#f97316)', category: '视频内容', desc: '视频、教程、播客、直播。', tags: ['视频','教程','内容'], access: 'limited' },
+      { name: 'X', url: 'https://x.com/', icon: '𝕏', color: 'linear-gradient(135deg,#111827,#4b5563)', category: '社交媒体', desc: '实时资讯、开发者与 AI 圈动态。', tags: ['社交','资讯','AI圈'], access: 'limited' },
+      { name: 'Reddit', url: 'https://www.reddit.com/', icon: '↗', color: 'linear-gradient(135deg,#f97316,#fb7185)', category: '社区论坛', desc: '大型讨论社区，适合搜经验帖。', tags: ['社区','经验','问答'], access: 'limited' },
+      { name: 'GitHub', url: 'https://github.com/', icon: '⌘', color: 'linear-gradient(135deg,#1f2937,#4b5563)', category: '开发工具', desc: '代码仓库、Issue、开源项目入口。', tags: ['代码','开源','仓库'], access: 'ok' },
+      { name: 'GitHub Trending', url: 'https://github.com/trending', icon: '↑', color: 'linear-gradient(135deg,#334155,#64748b)', category: '开发工具', desc: '查看今天流行的开源项目。', tags: ['趋势','开源','发现'], access: 'ok' },
+      { name: 'Vercel', url: 'https://vercel.com/', icon: 'V', color: 'linear-gradient(135deg,#111827,#475569)', category: '开发部署', desc: '前端部署与 Serverless 平台。', tags: ['部署','前端'], access: 'ok' },
+      { name: 'Cloudflare', url: 'https://dash.cloudflare.com/', icon: '☁', color: 'linear-gradient(135deg,#f97316,#fb7185)', category: '开发部署', desc: '域名、CDN、Workers 与安全配置。', tags: ['CDN','边缘计算','域名'], access: 'ok' },
+      { name: 'Supabase', url: 'https://supabase.com/dashboard', icon: 'S', color: 'linear-gradient(135deg,#16a34a,#10b981)', category: '开发平台', desc: '开源后端平台，数据库与鉴权。', tags: ['数据库','后端'], access: 'ok' },
+      { name: 'Replicate', url: 'https://replicate.com/', icon: 'R', color: 'linear-gradient(135deg,#0f766e,#14b8a6)', category: 'AI平台', desc: '在线运行与托管各类模型。', tags: ['模型运行','API'], access: 'limited' },
+      { name: 'Figma', url: 'https://www.figma.com/', icon: 'F', color: 'linear-gradient(135deg,#ef4444,#8b5cf6)', category: '设计协作', desc: '设计、原型、白板协作。', tags: ['设计','协作'], access: 'limited' },
+      { name: 'Notion', url: 'https://www.notion.so/', icon: 'N', color: 'linear-gradient(135deg,#111827,#6b7280)', category: '效率工具', desc: '文档、知识库与轻量项目管理。', tags: ['文档','知识库','协作'], access: 'ok' },
+      { name: 'Linear', url: 'https://linear.app/', icon: 'L', color: 'linear-gradient(135deg,#312e81,#7c3aed)', category: '效率工具', desc: '工程团队常用的项目与 Issue 管理。', tags: ['项目管理','Issue'], access: 'limited' },
+      { name: 'Discord', url: 'https://discord.com/app', icon: 'D', color: 'linear-gradient(135deg,#4f46e5,#818cf8)', category: '社区沟通', desc: '开发者与 AI 社区高频使用。', tags: ['社区','聊天'], access: 'limited' },
+      { name: 'Product Hunt', url: 'https://www.producthunt.com/', icon: 'P', color: 'linear-gradient(135deg,#f97316,#fb7185)', category: '产品发现', desc: '看新产品、新 AI 工具发布。', tags: ['新品','发现'], access: 'limited' },
+      { name: 'ArXiv', url: 'https://arxiv.org/', icon: 'A', color: 'linear-gradient(135deg,#0f766e,#22c55e)', category: '论文研究', desc: '学术论文预印本入口。', tags: ['论文','研究'], access: 'ok' },
+      { name: 'Semantic Scholar', url: 'https://www.semanticscholar.org/', icon: 'Σ', color: 'linear-gradient(135deg,#2563eb,#60a5fa)', category: '论文研究', desc: '论文搜索与引用关系查看。', tags: ['论文','搜索'], access: 'ok' },
+      { name: 'Google Scholar', url: 'https://scholar.google.com/', icon: '学', color: 'linear-gradient(135deg,#475569,#3b82f6)', category: '论文研究', desc: '学术搜索入口。', tags: ['论文','搜索','Google'], access: 'limited' },
+      { name: 'Medium', url: 'https://medium.com/', icon: 'M', color: 'linear-gradient(135deg,#111827,#14b8a6)', category: '内容阅读', desc: '技术、产品、AI 文章聚合。', tags: ['文章','技术'], access: 'limited' },
+      { name: 'Substack', url: 'https://substack.com/', icon: 'S', color: 'linear-gradient(135deg,#f97316,#f59e0b)', category: '内容阅读', desc: '订阅作者通讯与深度内容。', tags: ['newsletter','订阅'], access: 'limited' },
+      { name: 'Wikipedia', url: 'https://www.wikipedia.org/', icon: 'W', color: 'linear-gradient(135deg,#374151,#6b7280)', category: '知识百科', desc: '基础知识与背景信息查询。', tags: ['百科','知识'], access: 'limited' },
+      { name: 'Stack Overflow', url: 'https://stackoverflow.com/', icon: 'S', color: 'linear-gradient(135deg,#f97316,#fb923c)', category: '开发工具', desc: '经典开发问答社区。', tags: ['编程','问答'], access: 'ok' },
+      { name: 'MDN Web Docs', url: 'https://developer.mozilla.org/', icon: 'M', color: 'linear-gradient(135deg,#0f172a,#2563eb)', category: '开发工具', desc: '前端与 Web 标准文档。', tags: ['前端','文档'], access: 'ok' },
+      { name: 'NPM', url: 'https://www.npmjs.com/', icon: 'N', color: 'linear-gradient(135deg,#b91c1c,#ef4444)', category: '开发工具', desc: 'JavaScript 包仓库。', tags: ['包管理','JavaScript'], access: 'ok' },
+      { name: 'PyPI', url: 'https://pypi.org/', icon: 'Py', color: 'linear-gradient(135deg,#1d4ed8,#fbbf24)', category: '开发工具', desc: 'Python 包索引。', tags: ['Python','包管理'], access: 'ok' },
+      { name: 'X 视频入口', url: 'https://x.com/explore/tabs/for_you', icon: '𝕏', color: 'linear-gradient(135deg,#111827,#4b5563)', category: '社交媒体', desc: '适合快速刷 AI 圈动态。', tags: ['热点','信息流'], access: 'limited' },
+      { name: 'YouTube Trending', url: 'https://www.youtube.com/feed/trending', icon: '🔥', color: 'linear-gradient(135deg,#dc2626,#f97316)', category: '视频内容', desc: '热门视频发现入口。', tags: ['热门','趋势'], access: 'limited' },
+      { name: 'GitHub Explore', url: 'https://github.com/explore', icon: '★', color: 'linear-gradient(135deg,#1f2937,#7c3aed)', category: '开发工具', desc: '按主题发现项目与趋势。', tags: ['发现','开源'], access: 'ok' }
+    ];
+
+    const categoryOrder = ['全部', 'AI聊天', 'AI搜索', 'AI聚合', 'AI平台', '模型社区', '视频内容', '社交媒体', '社区论坛', '开发工具', '开发部署', '开发平台', '效率工具', '设计协作', '社区沟通', '产品发现', '论文研究', '内容阅读', '知识百科'];
+    let activeCategory = '全部';
+    let searchText = '';
+
+    const siteGrid = document.getElementById('siteGrid');
+    const favoritesGrid = document.getElementById('favoritesGrid');
+    const favoritesEmpty = document.getElementById('favoritesEmpty');
+    const emptyState = document.getElementById('emptyState');
+    const resultCount = document.getElementById('resultCount');
+    const categoryChips = document.getElementById('categoryChips');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearch = document.getElementById('clearSearch');
+
+    function getFavs() {
+      try { return JSON.parse(localStorage.getItem('aiHubFavs') || '[]'); } catch { return []; }
+    }
+
+    function setFavs(list) {
+      localStorage.setItem('aiHubFavs', JSON.stringify(list));
+    }
+
+    function toggleFav(name) {
+      const favs = new Set(getFavs());
+      if (favs.has(name)) favs.delete(name); else favs.add(name);
+      setFavs([...favs]);
+      render();
+    }
+
+    function accessLabel(access) {
+      if (access === 'ok') return ['较稳', 'ok'];
+      if (access === 'limited') return ['可能受限', 'warn'];
+      return ['未知', ''];
+    }
+
+    function renderCategories() {
+      categoryChips.innerHTML = '';
+      categoryOrder.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (cat === activeCategory ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = () => { activeCategory = cat; render(); };
+        categoryChips.appendChild(btn);
+      });
+    }
+
+    function matches(site) {
+      const inCategory = activeCategory === '全部' || site.category === activeCategory;
+      const q = searchText.trim().toLowerCase();
+      if (!q) return inCategory;
+      const hay = [site.name, site.desc, site.category, ...(site.tags || [])].join(' ').toLowerCase();
+      return inCategory && hay.includes(q);
+    }
+
+    function createCard(site) {
+      const favs = new Set(getFavs());
+      const isFav = favs.has(site.name);
+      const [accessText, accessClass] = accessLabel(site.access);
+      const card = document.createElement('a');
+      card.className = 'card';
+      card.href = site.url;
+      card.target = '_blank';
+      card.rel = 'noopener';
+      card.innerHTML = `
+        <div class="cardTop">
+          <div class="icon" style="background:${site.color}">${site.icon}</div>
+          <button class="favBtn" aria-label="收藏">${isFav ? '★' : '☆'}</button>
+        </div>
+        <div class="name">${site.name}</div>
+        <div class="desc">${site.desc}</div>
+        <div class="tags">${site.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        <div class="status"><span class="dot ${accessClass}"></span>${accessText}</div>
+      `;
+      card.querySelector('.favBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleFav(site.name);
+      });
+      return card;
+    }
+
+    function renderFavorites() {
+      const favs = new Set(getFavs());
+      const list = sites.filter(s => favs.has(s.name));
+      favoritesGrid.innerHTML = '';
+      favoritesEmpty.classList.toggle('hidden', list.length > 0);
+      list.forEach(site => favoritesGrid.appendChild(createCard(site)));
+    }
+
+    function renderSites() {
+      const list = sites.filter(matches);
+      siteGrid.innerHTML = '';
+      emptyState.classList.toggle('hidden', list.length > 0);
+      resultCount.textContent = `共 ${list.length} 个`;
+      list.forEach(site => siteGrid.appendChild(createCard(site)));
+    }
+
+    function render() {
+      renderCategories();
+      renderFavorites();
+      renderSites();
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      searchText = e.target.value || '';
+      renderSites();
+    });
+
+    clearSearch.addEventListener('click', () => {
+      searchInput.value = '';
+      searchText = '';
+      renderSites();
+      searchInput.focus();
+    });
+
+    document.getElementById('toTopBtn').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('showFavBtn').onclick = () => document.getElementById('favoritesGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('showAIBtn').onclick = () => { activeCategory = 'AI聊天'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    document.getElementById('showDevBtn').onclick = () => { activeCategory = '开发工具'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+    document.getElementById('copyYoutubePrompt').onclick = async () => {
+      const text = '请帮我总结这个 YouTube 视频：\n1. 用中文概括核心观点\n2. 提炼 5 个关键结论\n3. 标出适合执行的步骤\n4. 如果有时间戳，请按时间段总结\n链接：';
+      try { await navigator.clipboard.writeText(text); alert('已复制 YouTube 总结提示词'); } catch { alert(text); }
+    };
+
+    document.getElementById('copyXPrompt').onclick = async () => {
+      const text = '请帮我总结这个 X 线程或帖子：\n1. 用中文概括主题\n2. 提炼关键观点与争议点\n3. 判断哪些信息值得进一步核实\n4. 输出适合转发/收藏的简版摘要\n链接：';
+      try { await navigator.clipboard.writeText(text); alert('已复制 X 总结提示词'); } catch { alert(text); }
+    };
+
+    document.getElementById('googleSearchBtn').addEventListener('click', function (e) {
+      const q = searchInput.value.trim();
+      if (q) this.href = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+      else this.href = 'https://www.google.com/';
+    });
+
+    render();
+  </script>
+</body>
+</html>
